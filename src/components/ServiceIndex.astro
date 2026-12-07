@@ -114,6 +114,7 @@ const cityHallNumber = cityHallHotline?.numbers[0];
 <style>
   .bp-sidx__head { display: grid; gap: var(--s-6); }
   .bp-sidx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .bp-sidx__topics { scroll-margin-block-start: var(--sticky-offset); }
   @media (min-width: 1024px) {
     .bp-sidx { grid-template-columns: 18.75rem minmax(0, 1fr); gap: var(--s-7); }
     .bp-sidx__topics { position: sticky; top: var(--sticky-offset); max-block-size: calc(100vh - var(--sticky-offset) - var(--s-4)); overflow-y: auto; }

@@ -124,11 +124,49 @@ try {
     await summary.press("Escape");
     assert.equal(await details.evaluate((element) => element.open), false);
 
+    await layout.goto(origin + locale + "/barangay/");
+    await assertFits(layout, `mobile barangay finder: ${locale || "English"}`);
+    const map = layout.locator("[data-map3d]");
+    const district = map.locator("button[data-district='2']");
+    const all = map.locator("button[data-district='']");
+    const rows = layout.locator("[data-list] li");
+    const visibleRows = rows.filter({ visible: true });
+    assert.equal(await map.locator("button[data-view='3d']").isVisible(), false);
+    assert.equal(await visibleRows.count(), 30);
+    await map.locator("a[data-id='maybunga']").press("Enter");
+    assert.equal(await layout.locator("[data-panel] h2").innerText(), "Maybunga");
+    assert.equal(await all.getAttribute("aria-pressed"), "true");
+    assert.equal(await visibleRows.count(), 30);
+    assert.equal(await map.locator("a[aria-pressed]").count(), 0);
+    await district.click();
+    assert.equal(await district.getAttribute("aria-pressed"), "true");
+    const inDistrict = await rows.and(layout.locator("[data-district='2']")).count();
+    assert.ok(inDistrict > 0 && inDistrict < 30);
+    assert.equal(await visibleRows.count(), inDistrict);
+    await map.locator("a[data-district='2']").first().press("Enter");
+    assert.equal(await district.getAttribute("aria-pressed"), "true");
+    assert.equal(await visibleRows.count(), inDistrict);
+    await all.click();
+    await layout.locator(".bp-bi__jump").press("Enter");
+    await layout.waitForURL("**/#az-h");
+    const barangayQuery = layout.locator("[data-q]");
+    const barangayStatus = layout.locator("[data-list-status][role='status']");
+    await barangayQuery.fill("Kapitolyo");
+    assert.equal(await visibleRows.count(), 1);
+    assert.equal(await barangayStatus.innerText(), hasEnglish ? "1 match" : "1 resulta");
+    await barangayQuery.fill("zzqqxnoresult");
+    assert.equal(await visibleRows.count(), 0);
+    assert.equal(await barangayStatus.innerText(), hasEnglish ? "No barangay matches." : "Walang tugmang barangay.");
+    await barangayQuery.clear();
+    assert.equal(await visibleRows.count(), 30);
+
     await layout.goto(origin + locale + "/barangay/maybunga/");
     // barangay pages and the officials' barangay section follow the page language (no Filipino pin)
     assert.equal(await layout.locator("main").getAttribute("lang"), null);
     assert.doesNotMatch(await layout.locator("main").innerText(), /Punong [Bb]arangay/);
     assert.doesNotMatch(await layout.locator("main").innerText(), /Directory source|Published numbers/);
+    await layout.locator("[data-map3d] a[data-id='kapitolyo']").press("Enter");
+    await layout.waitForURL(`**${locale}/barangay/kapitolyo/`);
     await layout.goto(origin + locale + "/opisyal/#opisyal-barangay");
     assert.equal(await layout.locator("#opisyal-barangay").getAttribute("lang"), null);
 
@@ -169,7 +207,13 @@ try {
     await search.fill("Maybunga Rainforest Park");
     await first.waitFor();
     assert.equal(await first.getAttribute("href"), `${locale}/pasyalan/#pasyalan-maybunga-rainforest-park`);
+    await search.press("Enter");
+    assert.equal(searchPage.url(), origin + locale + "/serbisyo/");
+    assert.equal(await first.isVisible(), true);
     await search.press("ArrowDown");
+    assert.equal(await search.getAttribute("aria-activedescendant"), await first.getAttribute("id"));
+    await searchPage.locator(".bp-search__submit").click();
+    assert.equal(searchPage.url(), origin + locale + "/serbisyo/");
     assert.equal(await search.getAttribute("aria-activedescendant"), await first.getAttribute("id"));
     await search.press("Escape");
     assert.equal(await search.getAttribute("aria-expanded"), "false");
@@ -205,9 +249,12 @@ try {
   await education.press("Enter");
   await noScript.waitForURL("**/serbisyo/#education");
   assert.match(await noScript.locator("#education").innerText(), /Education & scholarships/);
+  await noScript.goto(origin + "/barangay/");
+  await noScript.locator("[data-map3d] a[data-id='maybunga']").press("Enter");
+  await noScript.waitForURL("**/barangay/maybunga/");
   await noScript.close();
 
-  const searchStates = await browser.newPage();
+  const searchStates = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await searchStates.goto(origin + "/fil/serbisyo/");
   const input = searchStates.getByRole("combobox");
   await input.fill("zzqqxnoresult");
@@ -219,7 +266,18 @@ try {
   await input.fill("amilyar");
   assert.match(await status.innerText(), /Naghahanap/);
   await searchStates.waitForFunction(() => document.querySelector(".bp-search__status").textContent.includes("Hindi mabuksan"));
-  assert.equal(await searchStates.locator(".bp-search__browse").getAttribute("href"), "#service-categories");
+  await searchStates.locator(".bp-search__browse a[href='#service-categories']").click();
+  await searchStates.waitForURL("**/fil/serbisyo/#service-categories");
+  const topics = await searchStates.locator("#service-categories").boundingBox();
+  const hotlines = await searchStates.locator(".bp-urgent").boundingBox();
+  assert.ok(topics && hotlines && topics.y >= hotlines.y + hotlines.height, "categories start below the sticky hotlines");
+  await searchStates.unroute("**/pagefind/pagefind.js");
+  await searchStates.goto(origin + "/ceb/");
+  await input.fill("zzqqxnoresult");
+  const placesFallback = searchStates.locator(".bp-search__browse a[href='/ceb/pasyalan/']");
+  await placesFallback.waitFor();
+  await placesFallback.click();
+  await searchStates.waitForURL("**/ceb/pasyalan/");
   await searchStates.close();
 
   const clock = await browser.newPage({ timezoneId: "America/Los_Angeles" });
@@ -250,6 +308,11 @@ try {
   await layout.evaluate(() => { document.documentElement.style.zoom = "2"; });
   await assertFits(layout, "200% CSS zoom");
   await layout.evaluate(() => { document.documentElement.style.zoom = ""; });
+  await layout.goto(origin + "/barangay/");
+  const flat = layout.locator("[data-map3d] button[data-view='flat']");
+  await flat.click();
+  assert.equal(await flat.getAttribute("aria-pressed"), "true");
+  assert.equal(await layout.locator(".bp-map3d__tilt").evaluate((element) => getComputedStyle(element).transform), "none");
 
   if (output) {
     await mkdir(output, { recursive: true });
@@ -268,7 +331,7 @@ try {
       await layout.screenshot({ path: join(output, `service-${name}.jpg`), quality: 84 });
     }
   }
-  console.log("Guide browser checks passed: 14 page families, both languages and device color preferences, direct links, search states, hotline destinations, Manila clock, touch, zoom, and no JavaScript.");
+  console.log("Guide browser checks passed: 14 page families, English and Filipino layouts, Cebuano search fallback, barangay navigation, search states, hotline destinations, Manila clock, touch, zoom, and no JavaScript.");
 } finally {
   await browser.close();
 }
