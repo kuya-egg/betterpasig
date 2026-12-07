@@ -101,10 +101,13 @@ try {
       taskIds.map((id) => `${locale}/serbisyo/${id}/`),
     );
     const hasEnglish = locale === "";
-    // on a phone the search and its shortcuts come before the map
+    // On a phone, residents can search or open a common service before the map.
     const heroSearch = await layout.locator(".home-hero #q").boundingBox();
+    const firstService = await layout.locator(".bp-quick li a").first().boundingBox();
     const heroMap = await layout.locator("#mapa [data-map3d]").boundingBox();
-    assert.ok(heroSearch && heroMap && heroMap.y >= heroSearch.y + heroSearch.height, "mobile search comes before the map");
+    assert.ok(heroSearch && firstService && heroMap && heroSearch.y + heroSearch.height <= firstService.y && firstService.y + firstService.height <= heroMap.y,
+      "mobile search and shortcuts come before the map");
+    assert.ok(firstService.height >= 48, "popular services have a touch-sized target");
     // every barangay on the map is a link to its page; the map follows the page language
     assert.equal(await layout.locator("#mapa [data-map3d] a[data-id]").count(), 30);
     assert.equal(await layout.locator("#mapa").getAttribute("lang"), null);
@@ -239,6 +242,9 @@ try {
 
   await layout.setViewportSize({ width: 320, height: 844 });
   for (const locale of ["", "/fil", "/ceb", "/ilo", "/hil", "/war", "/bcl", "/pam"]) {
+    await layout.goto(origin + locale + "/");
+    await layout.evaluate(() => document.fonts.ready.then(() => undefined));
+    await assertFits(layout, `320px: ${locale}/`);
     const path = locale + "/barangay/";
     await layout.goto(origin + path);
     await layout.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -325,6 +331,10 @@ try {
   await layout.evaluate(() => { document.documentElement.style.zoom = ""; });
   await layout.goto(origin + "/barangay/");
   const flat = layout.locator("[data-map3d] button[data-view='flat']");
+  const tilted = layout.locator("[data-map3d] button[data-view='3d']");
+  assert.equal(await flat.getAttribute("aria-pressed"), "true");
+  await tilted.click();
+  assert.equal(await tilted.getAttribute("aria-pressed"), "true");
   await flat.click();
   assert.equal(await flat.getAttribute("aria-pressed"), "true");
   assert.equal(await layout.locator(".bp-map3d__tilt").evaluate((element) => getComputedStyle(element).transform), "none");

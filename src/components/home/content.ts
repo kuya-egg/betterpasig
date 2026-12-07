@@ -22,6 +22,3 @@ const categoryIcons: Record<string, string> = {
 };
 
 export const categoryIcon = (icon: string | undefined) => categoryIcons[icon ?? ""] ?? categoryIcons.document;
-
-// "Madalas hanapin" links under the search box. The words live in ui.popularLink.
-export const popularLinkIds = ["senior-citizen-id", "business-permit-renewal", "aics", "pay-real-property-tax"] as const;

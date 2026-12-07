@@ -380,6 +380,7 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
     background: transparent;
     box-shadow: none;
     padding-inline: var(--s-2);
+    scroll-margin-block-start: var(--sticky-offset);
   }
   form :global(input::placeholder) { color: var(--muted); font-size: .9375rem; }
   form :global(input::-webkit-search-cancel-button) { appearance: none; }

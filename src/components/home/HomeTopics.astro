@@ -33,11 +33,20 @@ const count = (id: string) => services.filter((service) => service.category === 
 
 <style>
   .home-topics__layout { display: flex; flex-wrap: wrap; gap: var(--s-7); }
-  .home-topics__intro { flex: 1 1 18.75rem; min-inline-size: 0; display: grid; gap: var(--s-3); align-content: start; }
-  .home-topics__list { flex: 2 1 40rem; min-inline-size: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr)); column-gap: var(--s-6); align-content: start; }
+  .home-topics__intro {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    align-self: start;
+    padding-inline-start: var(--s-4);
+    border-inline-start: 3px solid var(--blue);
+  }
+  .home-topics__list { flex: 3 1 40rem; min-inline-size: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr)); column-gap: var(--s-6); align-content: start; border-block-end: 1px solid var(--line); }
   .home-topics__list > li { border-block-start: 1px solid var(--line); }
-  .home-topics__row { padding: var(--s-4) var(--s-3); min-block-size: 4.25rem; border-radius: var(--r-sm); }
+  .home-topics__row { padding: var(--s-4) var(--s-2); min-block-size: 4.25rem; gap: var(--s-3); }
   .home-topics__icon { color: var(--blue); }
   .home-topics__name { flex: 1; min-inline-size: 0; font-weight: 600; font-size: var(--t-body); line-height: 1.35; }
-  .home-topics__count { color: var(--muted); font-size: var(--t-small); }
+  .home-topics__count { max-inline-size: 9ch; color: var(--muted); font-size: var(--t-small); text-align: end; }
 </style>

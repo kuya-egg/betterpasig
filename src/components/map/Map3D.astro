@@ -13,6 +13,8 @@ interface Props {
   size?: "hero" | "page" | "mini";
   /** 3D/flat toggle and district filter above the map */
   controls?: boolean;
+  /** start in the flat view */
+  flat?: boolean;
   /** the floating selection card in the map's corner */
   card?: boolean;
   /** show the selection in a panel supplied by the page */
@@ -27,7 +29,7 @@ interface Props {
   label?: string;
 }
 
-const { size = "hero", controls = false, card = false, preview = false, highlight, selected, remember = false, label } = Astro.props;
+const { size = "hero", controls = false, flat = false, card = false, preview = false, highlight, selected, remember = false, label } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const byName = new Map(barangays.map((item) => [item.name, item]));
@@ -42,7 +44,7 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
 ---
 
 <div
-  class={`bp-map3d bp-map3d--${size}`}
+  class:list={["bp-map3d", `bp-map3d--${size}`, { "is-flat": flat }]}
   data-map3d
   data-remember={remember ? "" : undefined}
   data-preview={card || preview ? "" : undefined}
@@ -58,8 +60,8 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
         <button type="button" aria-pressed="false" data-district="2">{t.district2}</button>
       </div>
       <div class="bp-map3d__seg bp-map3d__seg--view" role="group" aria-label={t.mapViewLabel}>
-        <button type="button" aria-pressed="true" data-view="3d">{t.mapView3d}</button>
-        <button type="button" aria-pressed="false" data-view="flat">{t.mapViewFlat}</button>
+        <button type="button" aria-pressed={!flat ? "true" : "false"} data-view="3d">{t.mapView3d}</button>
+        <button type="button" aria-pressed={flat ? "true" : "false"} data-view="flat">{t.mapViewFlat}</button>
       </div>
     </div>
   )}
@@ -184,8 +186,8 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
   .bp-map3d__seg button[aria-pressed="true"] { background: var(--bg); color: var(--blue); box-shadow: 0 1px 2px var(--shadow); }
 
   .bp-map3d__stage { display: grid; place-items: center; }
-  .bp-map3d--hero .bp-map3d__tilt { inline-size: min(26.25rem, 80%); }
-  .bp-map3d--page .bp-map3d__tilt { inline-size: min(29.375rem, 86%); }
+  .bp-map3d--hero .bp-map3d__tilt { inline-size: var(--map-hero-width, min(26.25rem, 80%)); }
+  .bp-map3d--page .bp-map3d__tilt { inline-size: min(22rem, 86%); }
   .bp-map3d--mini .bp-map3d__tilt { inline-size: min(16.25rem, 90%); }
   .bp-map3d__tilt {
     transform: perspective(1600px) rotateX(48deg) rotateZ(-12deg);
@@ -202,6 +204,7 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
       drop-shadow(0 1px 0 var(--map-side)) drop-shadow(0 1px 0 var(--map-side)) drop-shadow(0 1px 0 var(--map-side))
       drop-shadow(0 1px 0 var(--map-side));
   }
+  .bp-map3d.is-flat .bp-map3d__ext { filter: none; }
   .bp-map3d path {
     stroke: #fff;
     stroke-width: 1.4;
@@ -244,7 +247,8 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
     .bp-map3d__seg { flex-wrap: wrap; }
     .bp-map3d__seg--view { display: none; }
     .bp-map3d__tilt { transform: none; }
-    .bp-map3d--hero .bp-map3d__tilt, .bp-map3d--page .bp-map3d__tilt { inline-size: 100%; }
+    .bp-map3d--hero .bp-map3d__tilt { inline-size: var(--map-hero-width, 100%); }
+    .bp-map3d--page .bp-map3d__tilt { inline-size: 100%; }
     .bp-map3d__card { position: static; inline-size: auto; box-shadow: none; }
   }
   @media (prefers-reduced-motion: reduce) {

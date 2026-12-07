@@ -1,5 +1,4 @@
 ---
-// Header (handoff 2026-11): the red emergency strip, then a sticky white nav. The same on every page.
 import Mark from "../../../design/logo/mark-blue.svg";
 import { basePath, href, langFromUrl, langs, pathIn, ui } from "../../i18n";
 import EmergencyStrip from "./EmergencyStrip.astro";
@@ -142,11 +141,11 @@ const navState = (target: string) => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    min-height: 4.5rem;
-    column-gap: var(--s-6);
+    min-height: 4.75rem;
+    column-gap: clamp(var(--s-2), 2.4vw, var(--s-6));
   }
 
-  .bp-brand { min-height: 3rem; color: var(--ink); }
+  .bp-brand { min-height: 3rem; color: var(--ink); font-weight: 750; }
 
   .bp-header__nav > ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-1); }
   .bp-header__nav a, .bp-header__nav summary, .bp-header__lang summary, .bp-header__search {
@@ -161,9 +160,9 @@ const navState = (target: string) => {
     color: var(--ink);
     transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
   }
-  .bp-header__nav [aria-current] { background: var(--pale); color: var(--blue); }
+  .bp-header__nav [aria-current] { color: var(--blue); box-shadow: inset 0 -2px var(--blue); }
   .bp-header__tools { display: flex; align-items: center; gap: var(--s-2); margin-inline-start: auto; }
-  .bp-header__search { justify-content: center; inline-size: 3rem; padding-inline: 0; }
+  .bp-header__search { justify-content: center; flex: none; inline-size: 3rem; padding-inline: 0; border: 1px solid var(--line); }
   .bp-header__more { position: relative; }
   .bp-header__more summary { cursor: pointer; list-style: none; }
   .bp-header__more summary::-webkit-details-marker { display: none; }
@@ -213,6 +212,7 @@ const navState = (target: string) => {
   }
 
   @media (max-width: 31rem) {
+    .bp-header__tools { gap: var(--s-1); }
     .bp-header__nav > ul { column-gap: var(--s-1); }
     .bp-header__nav > ul > li > a, .bp-header__more summary {
       min-inline-size: 3rem;

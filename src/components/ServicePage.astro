@@ -237,23 +237,28 @@ function lines(value: unknown): string[] {
   .bp-service-page { padding-block-end: var(--s-7); }
   .bp-svc__summary { max-width: 52ch; }
   .bp-svc__online { margin-block-start: var(--s-2); }
-  /* fee, time, office as ruled rows: label left, the value in body text so a long fee reads as a sentence */
-  .bp-svc__facts { margin: var(--s-7) 0 0; max-width: 52rem; border-block-end: 1px solid var(--line); }
+  .bp-svc__facts {
+    display: grid;
+    margin: var(--s-7) 0 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    gap: 1px;
+    background-color: var(--line);
+    overflow: hidden;
+  }
   .bp-svc__facts > div {
     display: grid;
-    grid-template-columns: 10rem minmax(0, 1fr);
-    gap: var(--s-1) var(--s-5);
-    padding-block: var(--s-4);
-    border-block-start: 1px solid var(--line);
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-4) var(--s-5);
+    background: var(--paper);
   }
-  .bp-svc__facts dt { font: 600 var(--t-small)/1.65 var(--font-text); color: var(--muted); padding-block-start: .125rem; }
+  .bp-svc__facts dt { font: 650 var(--t-small)/1.5 var(--font-text); color: var(--blue); }
   .bp-svc__facts dd { margin: 0; font: 500 var(--t-body)/1.6 var(--font-text); color: var(--ink); overflow-wrap: anywhere; }
-  @media (max-width: 40rem) {
-    .bp-svc__facts > div { grid-template-columns: minmax(0, 1fr); }
-  }
 
   .bp-svc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); align-items: start; }
   @media (min-width: 1024px) {
+    .bp-svc__facts { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
     .bp-svc { grid-template-columns: minmax(0, 1fr) 21.25rem; gap: var(--s-8); }
     .bp-svc__aside { position: sticky; top: var(--sticky-offset); }
   }
@@ -302,7 +307,7 @@ function lines(value: unknown): string[] {
   .bp-svc__aside { display: grid; gap: var(--s-4); min-width: 0; }
   .bp-svc__box { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-5); scroll-margin-top: var(--sticky-offset); }
   .bp-svc__box h2 { font-size: var(--t-h3); margin-block-end: var(--s-4); }
-  .bp-svc__box--ask { background: var(--pale); border-color: transparent; }
+  .bp-svc__box--ask { background: var(--pale); border-block-start: 3px solid var(--blue); }
   .bp-svc__where, .bp-svc__contact, .bp-svc__sources ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
   .bp-svc__where li { display: grid; gap: var(--s-1); font-size: var(--t-meta); }
   .bp-svc__where li > span { line-height: 1.5; overflow-wrap: anywhere; }
