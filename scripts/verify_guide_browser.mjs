@@ -230,7 +230,22 @@ try {
   await touch.goto(origin + "/");
   await touch.locator(".bp-quick a[href$='/aics/']").tap();
   await touch.waitForURL("**/serbisyo/aics/");
+  await touch.goto(origin + "/fil/barangay/");
+  await touch.locator(".bp-bi__jump").tap();
+  await touch.waitForURL("**/fil/barangay/#az-h");
+  await touch.locator("[data-list] a[href='/fil/barangay/kapitolyo/']").tap();
+  await touch.waitForURL("**/fil/barangay/kapitolyo/");
   await touch.close();
+
+  await layout.setViewportSize({ width: 320, height: 844 });
+  for (const locale of ["", "/fil", "/ceb", "/ilo", "/hil", "/war", "/bcl", "/pam"]) {
+    const path = locale + "/barangay/";
+    await layout.goto(origin + path);
+    await layout.evaluate(() => document.fonts.ready.then(() => undefined));
+    await assertFits(layout, `320px: ${path}`);
+    await layout.locator("[data-q]").fill("Kapitolyo");
+    assert.equal(await layout.locator("[data-list] li:visible").count(), 1, path);
+  }
 
   const noScript = await browser.newPage({ javaScriptEnabled: false, colorScheme: "dark", viewport: { width: 390, height: 844 } });
   await noScript.goto(origin + "/");

@@ -241,6 +241,7 @@ const initial = selected ? shapes.find((shape) => shape.id === selected) : undef
 
   /* phones: flat, full width */
   @media (max-width: 40rem) {
+    .bp-map3d__seg { flex-wrap: wrap; }
     .bp-map3d__seg--view { display: none; }
     .bp-map3d__tilt { transform: none; }
     .bp-map3d--hero .bp-map3d__tilt, .bp-map3d--page .bp-map3d__tilt { inline-size: 100%; }
