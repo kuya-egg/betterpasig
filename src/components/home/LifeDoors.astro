@@ -10,7 +10,7 @@ const t = ui[lang];
 const copy = contentLang(lang);
 ---
 
-<section class="section--home ground-white" id="buhay" aria-labelledby="buhay-h">
+<section class="section--home" id="buhay" aria-labelledby="buhay-h">
   <div class="wrap">
     <SectionHead id="buhay-h" kicker={t.bySituation}>
       {t.doorsTitle}
@@ -33,10 +33,10 @@ const copy = contentLang(lang);
 </section>
 
 <style>
-  .ground-white { border-block: 1px solid var(--line); }
-  .bp-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr)); border-block-start: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
-  .bp-doors > li { display: grid; border-inline-end: 1px solid var(--line); border-block-end: 1px solid var(--line); }
-  .bp-door { flex-direction: column; align-items: flex-start; gap: var(--s-3); padding: var(--s-5) var(--s-5); min-block-size: 12.25rem; }
-  .bp-door h3 { font-size: 1.6875rem; line-height: 1.1; }
-  .bp-door p { color: var(--muted); font-size: var(--t-meta); line-height: 1.45; }
+  .bp-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: var(--s-6); border-block-end: 1px solid var(--line); }
+  .bp-doors > li { display: grid; border-block-start: 1px solid var(--line); }
+  .bp-door { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-4); align-content: start; padding: var(--s-5) var(--s-3); }
+  .bp-door :global(.bp-life-icon) { grid-row: span 2; }
+  .bp-door h3 { font-size: 1.5rem; line-height: 1.15; }
+  .bp-door p { grid-column: 2; color: var(--muted); font-size: var(--t-meta); line-height: 1.45; }
 </style>

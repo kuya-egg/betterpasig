@@ -8,7 +8,8 @@ interface Props { includePlaces?: boolean }
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
-const label = Astro.props.includePlaces ? t.searchPlaces : t.searchLabel;
+const { includePlaces } = Astro.props;
+const label = includePlaces ? t.searchPlaces : t.searchLabel;
 const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ? "#service-categories" : href(lang, "/serbisyo/");
 ---
 
@@ -44,7 +45,10 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
   <div class="bp-search__popup" hidden>
     <div id="search-results" class="results" role="listbox" aria-label={label} hidden></div>
     <p class="bp-search__status" aria-hidden="true"></p>
-    <a class="bp-search__browse" href={browseHref}>{t.allServices}</a>
+    <div class="bp-search__browse" hidden>
+      <a href={browseHref}>{t.allServices}</a>
+      {includePlaces && <a href={href(lang, "/pasyalan/")}>{t.allPlaces}</a>}
+    </div>
   </div>
   <p class="bp-search__announcement" role="status" aria-atomic="true"></p>
 </div>
@@ -310,7 +314,13 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
       if (input.value.trim() && popup.hidden) queue(0);
     });
     input.addEventListener("keydown", (event) => {
-      if (event.isComposing || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+      if (event.isComposing) return;
+      if (event.key === "Enter" && active >= 0 && shownQuery === input.value.trim()) {
+        event.preventDefault();
+        links[active]?.click();
+        return;
+      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       if (!links.length) {
         if (popup.hidden && input.value.trim()) {
           event.preventDefault();
@@ -334,8 +344,8 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (shownQuery && shownQuery === input.value.trim()) links[Math.max(active, 0)]?.click();
-      else queue(0);
+      if (!shownQuery || shownQuery !== input.value.trim()) queue(0);
+      input.focus();
     });
     box.addEventListener("focusout", (event) => {
       if (event.relatedTarget instanceof Node && box.contains(event.relatedTarget)) return;
@@ -370,6 +380,7 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
     background: transparent;
     box-shadow: none;
     padding-inline: var(--s-2);
+    scroll-margin-block-start: var(--sticky-offset);
   }
   form :global(input::placeholder) { color: var(--muted); font-size: .9375rem; }
   form :global(input::-webkit-search-cancel-button) { appearance: none; }
@@ -403,13 +414,13 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
     border-bottom: 1px solid var(--line);
     scroll-margin: 4px;
   }
-  .results :global(a.active) { background: var(--pale); }
+  .results :global(a.active) { background: var(--pale); box-shadow: inset 3px 0 var(--blue); }
   @media (hover: hover) { .results :global(a:hover) { background: var(--pale); } }
   .results :global(small) {
     flex: 0 0 auto;
     max-inline-size: 40%;
     color: var(--muted);
-    font-size: .8125rem;
+    font-size: var(--t-small);
     text-align: end;
     overflow-wrap: normal;
   }
@@ -423,7 +434,8 @@ const browseHref = Astro.url.pathname.replace(/\/$/, "").endsWith("/serbisyo") ?
     white-space: nowrap;
   }
   .bp-search__status { margin: 0; padding: var(--s-3) var(--s-4); color: var(--muted); font-size: .875rem; }
-  .bp-search__browse {
+  .bp-search__browse { display: flex; flex-wrap: wrap; }
+  .bp-search__browse a {
     display: inline-flex;
     align-items: center;
     min-height: 3rem;

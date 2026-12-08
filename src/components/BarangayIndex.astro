@@ -33,7 +33,6 @@ const labels = {
   phone: t.phones,
   full: t.fullBarangay,
   none: t.pickBarangay,
-  empty: t.noBarangayMatch,
 };
 ---
 
@@ -49,10 +48,11 @@ const labels = {
       >
         {t.barangay30Before}<em>{t.barangay30Em}</em>{t.barangay30After}
       </PageHead>
+      <a class="link bp-bi__jump" href="#az-h">{t.listAz}</a>
 
       <div class="bp-bi__grid" data-bi>
         <div class="bp-bi__map">
-          <Map3D size="page" controls remember />
+          <Map3D size="page" controls flat preview remember />
         </div>
 
         <aside class="bp-bi__panel" aria-live="polite" aria-label={t.barangayDetails} data-panel>
@@ -75,12 +75,13 @@ const labels = {
   <section class="section section--flow ground-surface" aria-labelledby="az-h" data-az>
     <div class="wrap">
       <div class="bp-bi__azhead">
-        <h2 id="az-h">{t.listAz}</h2>
+        <h2 id="az-h" tabindex="-1">{t.listAz}</h2>
         <div class="bp-bi__search">
           <label for="bq">{t.findBarangay}</label>
           <input id="bq" type="search" autocomplete="off" data-q />
         </div>
       </div>
+      <p class="bp-bi__status" role="status" aria-atomic="true" data-list-status data-empty={t.noBarangayMatch} data-one={t.matchOne} data-many={t.matchMany}></p>
       <ul class="bp-bi__list" data-list>
         {sorted.map((b) => (
           <li data-id={b.id} data-district={b.district ?? ""} data-name={b.name.toLowerCase()}>
@@ -91,7 +92,6 @@ const labels = {
           </li>
         ))}
       </ul>
-      <p class="bp-bi__empty" data-empty hidden>{labels.empty}</p>
     </div>
   </section>
 </Site>
@@ -113,7 +113,8 @@ const labels = {
   const list = document.querySelector<HTMLElement>("[data-list]")!;
   const items = [...list.querySelectorAll<HTMLElement>("li")];
   const q = document.querySelector<HTMLInputElement>("[data-q]")!;
-  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+  const status = document.querySelector<HTMLElement>("[data-list-status]")!;
+  const { empty = "", one = "", many = "" } = status.dataset;
   let district = "";
 
   const show = (id: string) => {
@@ -150,7 +151,8 @@ const labels = {
       li.hidden = !ok;
       if (ok) n++;
     }
-    empty.hidden = n > 0;
+    const message = n === 0 ? empty : n === 1 ? one : many.replace("{n}", String(n));
+    if (status.textContent !== message) status.textContent = message;
   };
 
   map.addEventListener("bp-map-select", (e) => show((e as CustomEvent<{ id: string }>).detail.id));
@@ -165,9 +167,10 @@ const labels = {
 </script>
 
 <style>
-  .bp-bi__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-5); margin-block-start: var(--s-7); align-items: start; }
-  .bp-bi__map { background: var(--pale); border-radius: var(--r-panel); padding: var(--s-5); min-block-size: 36rem; }
-  .bp-bi__panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s-5); display: grid; gap: var(--s-4); position: sticky; top: var(--sticky-offset); }
+  .bp-bi__jump { display: inline-flex; align-items: center; min-block-size: 3rem; margin-block-start: var(--s-3); }
+  .bp-bi__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-5); margin-block-start: var(--s-5); align-items: start; }
+  .bp-bi__map { background: var(--pale); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s-5); }
+  .bp-bi__panel { background: var(--bg); border: 1px solid var(--line); border-block-start: 3px solid var(--blue); border-radius: var(--r-panel); padding: var(--s-5); display: grid; gap: var(--s-4); position: sticky; top: var(--sticky-offset); }
   .bp-bi__panel h2 { font-size: 2.25rem; margin-block: var(--s-1) var(--s-4); }
   .bp-bi__none { color: var(--muted); }
   .bp-bi__facts { margin: 0; display: grid; }
@@ -181,16 +184,17 @@ const labels = {
   .bp-bi__search { display: grid; gap: var(--s-1); inline-size: 22.5rem; max-inline-size: 100%; }
   .bp-bi__search label { font-size: var(--t-small); font-weight: 600; color: var(--muted); }
   .bp-bi__search input { min-height: 3rem; padding-inline: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--bg); color: var(--ink); font: inherit; }
-  .bp-bi__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16.25rem, 1fr)); column-gap: var(--s-5); }
+  .bp-bi__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr)); column-gap: var(--s-5); border-block-end: 1px solid var(--line); }
   .bp-bi__list > li { border-block-start: 1px solid var(--line); }
   .bp-bi__list > li[hidden] { display: none; }
   .bp-bi__list .row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 3.5rem; padding: var(--s-3) var(--s-2); border-radius: var(--r-sm); }
   .bp-bi__name { font-weight: 600; font-size: var(--t-body); }
   .bp-bi__dist { font-size: var(--t-small); color: var(--muted); }
-  .bp-bi__empty { margin-block-start: var(--s-4); }
+  .bp-bi__status { margin: 0; color: var(--muted); font-size: var(--t-meta); }
+  .bp-bi__status:not(:empty) { margin-block-end: var(--s-3); }
   @media (max-width: 1023px) {
     .bp-bi__grid { grid-template-columns: minmax(0, 1fr); }
-    .bp-bi__map { min-block-size: 0; padding: var(--s-3); }
+    .bp-bi__map { padding: var(--s-3); }
     .bp-bi__panel { position: static; }
   }
 </style>

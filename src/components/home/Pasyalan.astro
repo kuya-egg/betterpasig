@@ -30,7 +30,7 @@ const cards = Astro.props.ids.flatMap((id) => {
 const [lead, ...rest] = cards;
 ---
 
-<section class="section--home bp-places" id="pasyalan" aria-labelledby="pl-h">
+<section class="section--home ground-white bp-places" id="pasyalan" aria-labelledby="pl-h">
   <div class="wrap">
     <SectionHead id="pl-h">
       {t.pasyalanTitle}
@@ -71,22 +71,22 @@ const [lead, ...rest] = cards;
 </section>
 
 <style>
-  .bp-places__layout { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: stretch; }
-  .bp-places__lead { flex: 2 1 35rem; min-inline-size: 0; display: flex; flex-direction: column; overflow: hidden; }
-  .bp-places__photo { display: block; block-size: 23.75rem; background: var(--pale); }
+  .bp-places__layout { display: flex; flex-wrap: wrap; gap: var(--s-6); align-items: start; }
+  .bp-places__lead { flex: 2 1 33rem; min-inline-size: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .bp-places__photo { display: block; aspect-ratio: 16 / 8; background: var(--pale); }
   .bp-places__photo :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
   .bp-places__body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) var(--s-6); }
   .bp-places__body .kicker { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
   .bp-places__brgy { color: var(--muted); }
   .bp-places__body h3 { font-size: 2.25rem; line-height: 1.1; }
   .bp-places__line { font-size: var(--t-meta); line-height: 1.5; }
-  .bp-places__side { flex: 1 1 21.25rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--s-4); }
-  .bp-places__side > li { flex: 1; display: grid; }
-  .bp-places__small { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3); }
-  .bp-places__thumb { flex: none; inline-size: 7rem; block-size: 7rem; border-radius: var(--r-md); overflow: hidden; background: var(--pale); }
+  .bp-places__side { flex: 1 1 18rem; min-inline-size: 0; display: grid; border-block-end: 1px solid var(--line); }
+  .bp-places__side > li { display: grid; border-block-start: 1px solid var(--line); }
+  .bp-places__small { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-2); border: 0; border-radius: 0; }
+  .bp-places__thumb { flex: none; inline-size: clamp(4.5rem, 8vw, 7rem); aspect-ratio: 1; border-radius: var(--r-sm); overflow: hidden; background: var(--pale); }
   .bp-places__thumb :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
   .bp-places__small-body { display: flex; flex-direction: column; gap: var(--s-1); min-inline-size: 0; }
   .bp-places__small-body h3 { font-size: 1.5rem; line-height: 1.15; }
   .bp-places__where { font-size: var(--t-meta); }
-  @media (max-width: 40rem) { .bp-places__photo { block-size: 15rem; } .bp-places__body { padding: var(--s-5); } .bp-places__body h3 { font-size: 1.75rem; } }
+  @media (max-width: 40rem) { .bp-places__photo { aspect-ratio: 4 / 3; } .bp-places__body { padding: var(--s-5); } .bp-places__body h3 { font-size: 1.75rem; } }
 </style>

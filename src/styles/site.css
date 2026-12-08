@@ -27,20 +27,26 @@
 
 :root {
   color-scheme: only light;
-  --paper: #f8fafc;
-  --bg: #fff;
-  --surface: #eef2f6;
-  --ink: #172741;
-  --muted: #515d6b;
+  --paper: #f3f0e8;
+  --bg: #fffcf6;
+  --surface: #ebe7dd;
+  --ink: #15233b;
+  --muted: #4f5966;
   --blue: #1a47a8;
-  --pale: #e8effa;
+  --pale: #e7edf9;
   --hover: #ccd9f7;
-  --line: #ccd6e3;
-  --line-strong: #8a9bb4;
+  --line: #d4cec1;
+  --line-strong: #817c71;
   --amber: #744500;
   --red: #981d28;
   --mark-bg: #dce5f8;
   --shadow: rgb(24 54 95 / .13);
+  --navy: #111e34;
+  --navy-panel: #1a2c48;
+  --on-navy: #fffcf6;
+  --on-navy-muted: #c8d3e5;
+  --on-navy-accent: #bdd1f8;
+  --on-navy-line: #536179;
   --action: var(--blue);
   --action-ink: #fff;
   --accent: var(--blue);
@@ -59,8 +65,8 @@
   --t-lead: 1.3125rem;  /* 21 */
   --t-h3: clamp(1.5rem, 1.25rem + .8vw, 1.75rem);   /* 24 to 28 */
   --t-h2: clamp(2.25rem, 4vw, 3.5rem);              /* 36 to 56 */
-  --t-h1: clamp(3.25rem, 6vw, 5.5rem);              /* 52 to 88 */
-  --t-h1-home: clamp(3.5rem, 6.4vw, 6rem);          /* 56 to 96 */
+  --t-h1: clamp(2.75rem, 5.4vw, 5rem);
+  --t-h1-home: clamp(3rem, 5.8vw, 5.25rem);
   /* spacing, all on the 4px grid */
   --s-1: .25rem;
   --s-2: .5rem;
@@ -72,11 +78,11 @@
   --s-8: 4rem;
   --s-9: 6rem;
   --s-10: 7rem;
-  /* radius: controls 12, cards 16, big panels 28; buttons and chips are pills */
-  --r-sm: .5rem;
-  --r-md: .75rem;
-  --r-lg: 1rem;
-  --r-panel: 1.75rem;
+  /* Small corners for controls and surfaces. Pills identify compact choices. */
+  --r-sm: .25rem;
+  --r-md: .375rem;
+  --r-lg: .5rem;
+  --r-panel: .75rem;
   --r-btn: 999px;
   --padt: 4rem;
   --padb: 4rem;
@@ -136,7 +142,7 @@ ul, ol { list-style: none; padding: 0; }
 
 .wrap { width: min(calc(100% - 2 * var(--gut)), var(--container)); margin-inline: auto; }
 .section { padding-block: clamp(3.5rem, 7vw, 6rem); }
-.section--home { padding-block: clamp(4rem, 8vw, 7rem); }
+.section--home { padding-block: clamp(3.5rem, 6vw, 6rem); }
 .ground-surface { background: var(--surface); }
 .ground-white { background: var(--bg); border-block: 1px solid var(--line); }
 .section--flow { padding-block: clamp(3.5rem, 5vw, 5rem); }
@@ -159,7 +165,7 @@ main > .section--flow:first-of-type { background: var(--bg); }
 /* a linked row in a ruled list */
 .row { display: flex; align-items: center; gap: var(--s-4); color: var(--ink); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
 @media (hover: hover) {
-  .cd:hover { border-color: var(--blue); background: #f5f8fe; }
+  .cd:hover { border-color: var(--blue); background: var(--pale); }
   .row:hover { background: var(--pale); color: var(--blue); }
   :is(.cd, .row):hover .ar { transform: translateX(4px); color: var(--blue); }
 }
@@ -234,13 +240,12 @@ main > .section--flow:first-of-type { background: var(--bg); }
 .nav__logo .bp-mark { height: 2rem; width: auto; flex: none; color: var(--blue); }
 
 /* footer (handoff): navy, the same on every page */
-.bp-footer {
-  padding-block: clamp(4rem, 7vw, 6rem) var(--s-6); background: var(--ink); color: #fff;
-}
+.bp-footer { padding-block: clamp(3rem, 6vw, 5rem) var(--s-6); background: var(--navy); color: var(--on-navy); }
 .bp-footer .nav__logo .bp-mark { color: #fff; }
 .bp-footer__title { font: var(--display-weight) var(--t-h3)/1.1 var(--font-display); letter-spacing: -.01em; }
-.bp-footer__column { font: 600 var(--t-small)/1.5 var(--font-text); letter-spacing: 0; color: var(--hover); }
-.bp-footer .muted { color: #c6cfdb; }
+.bp-footer__column { font: 650 var(--t-small)/1.5 var(--font-text); letter-spacing: .07em; text-transform: uppercase; color: var(--on-navy-accent); }
+.bp-footer .muted { color: var(--on-navy-muted); }
+.bp-footer a:focus-visible { outline-color: var(--on-navy-accent); }
 .bp-foot-links a { display: inline-flex; align-items: center; min-height: 3rem; font-size: var(--t-small); color: #fff; }
 .bp-foot-about p a, .footer__legal a { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .45); text-underline-offset: 4px; }
 .footer__legal a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }

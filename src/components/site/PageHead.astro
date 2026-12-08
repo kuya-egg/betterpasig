@@ -1,6 +1,4 @@
 ---
-// The top of an inner page (handoff 2026-11): breadcrumb, uppercase kicker, the H1 (its one highlighted word in an
-// <em>, drawn italic in Pasig blue) and a lead. Pass the H1 in the default slot, the actions (if any) in "actions".
 import { href, langFromUrl, ui } from "../../i18n";
 
 interface Props {
@@ -18,7 +16,7 @@ const t = ui[lang];
 
 <div class="bp-pagehead">
   {crumbs.length > 0 && (
-    <nav aria-label={t.crumbsLabel}>
+    <nav class="bp-pagehead__trail" aria-label={t.crumbsLabel}>
       <ol class="crumbs">
         <li><a href={href(lang, "/")}>{t.crumbHome}</a></li>
         {crumbs.map(([label, path], index) =>
@@ -27,14 +25,25 @@ const t = ui[lang];
       </ol>
     </nav>
   )}
-  {kicker && <p class="kicker">{kicker}</p>}
-  <h1 id={id}><slot /></h1>
-  {lead && <p class="lead">{lead}</p>}
-  <slot name="actions" />
+  <div class="bp-pagehead__title">
+    {kicker && kicker !== crumbs.at(-1)?.[0] && <p class="kicker">{kicker}</p>}
+    <h1 id={id}><slot /></h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot name="actions" />
+  </div>
 </div>
 
 <style>
-  .bp-pagehead { display: grid; gap: var(--s-4); justify-items: start; }
-  .bp-pagehead .crumbs { margin-block-end: var(--s-2); }
+  .bp-pagehead { display: grid; gap: clamp(var(--s-5), 3vw, var(--s-7)); min-inline-size: 0; }
+  .bp-pagehead__trail { padding-block-end: var(--s-3); border-block-end: 1px solid var(--pagehead-rule, var(--line)); }
+  .bp-pagehead__title {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    min-inline-size: 0;
+    padding-inline-start: clamp(var(--s-3), 2.6vw, var(--s-6));
+    border-inline-start: 3px solid var(--pagehead-accent, var(--blue));
+  }
+  .bp-pagehead h1 { max-inline-size: 22ch; text-wrap: initial; }
   .bp-pagehead .lead { max-width: 52ch; }
 </style>

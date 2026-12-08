@@ -22,7 +22,7 @@ const cityHallNumber = cityHallHotline?.numbers[0];
       <PageHead id="services-h" crumbs={[[t.allServices]]} lead={t.serviceCount(services.length, categories.length, offices.length)}>
         {t.needBefore}<em>{t.needEm}</em>{t.needAfter}
       </PageHead>
-      <Search />
+      <div class="bp-sidx__search"><Search /></div>
     </div>
   </section>
 
@@ -113,8 +113,18 @@ const cityHallNumber = cityHallHotline?.numbers[0];
 
 <style>
   .bp-sidx__head { display: grid; gap: var(--s-6); }
+  .bp-sidx__search { min-inline-size: 0; }
   .bp-sidx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .bp-sidx__topics {
+    padding: var(--s-4);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-block-start: 3px solid var(--blue);
+    border-radius: var(--r-lg);
+    scroll-margin-block-start: var(--sticky-offset);
+  }
   @media (min-width: 1024px) {
+    .bp-sidx__head { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s-7); align-items: end; }
     .bp-sidx { grid-template-columns: 18.75rem minmax(0, 1fr); gap: var(--s-7); }
     .bp-sidx__topics { position: sticky; top: var(--sticky-offset); max-block-size: calc(100vh - var(--sticky-offset) - var(--s-4)); overflow-y: auto; }
   }
@@ -130,8 +140,9 @@ const cityHallNumber = cityHallHotline?.numbers[0];
   .bp-sidx__ghead { display: flex; align-items: baseline; gap: var(--s-4); scroll-margin-top: var(--sticky-offset); }
   .bp-sidx__ghead h2 { font-size: var(--t-h3); scroll-margin-top: var(--sticky-offset); }
   .bp-sidx__lead { max-width: 60ch; margin-block-start: var(--s-2); }
-  .bp-sidx__list { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-  .bp-sidx__item { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4) var(--s-5); min-block-size: 3.5rem; }
+  .bp-sidx__list { list-style: none; margin: var(--s-5) 0 0; padding: 0; border-block-end: 1px solid var(--line); }
+  .bp-sidx__list li { border-block-start: 1px solid var(--line); }
+  .bp-sidx__item { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4); min-block-size: 3.5rem; border: 0; border-radius: 0; }
   .bp-sidx__body { flex: 1; min-width: 0; display: grid; gap: var(--s-1); }
   .bp-sidx__title { font: 600 var(--t-card)/1.3 var(--font-text); }
   .bp-sidx__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); font-size: var(--t-small); color: var(--muted); }

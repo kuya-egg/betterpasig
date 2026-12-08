@@ -1,7 +1,6 @@
 ---
 import Site from "../layouts/Site.astro";
 import HomeHero from "./home/HomeHero.astro";
-import TopServices from "./home/TopServices.astro";
 import LifeDoors from "./home/LifeDoors.astro";
 import Benefits from "./home/Benefits.astro";
 import HomeTopics from "./home/HomeTopics.astro";
@@ -20,10 +19,9 @@ const chapterPhotos = [...new Set(chapters.map((id) => pasyalan.find((place) => 
 
 <Site description={t.pageDescription} photos={chapterPhotos}>
   <HomeHero />
-  <TopServices />
-  <LifeDoors />
-  <Benefits />
   <HomeTopics />
+  <Benefits />
+  <LifeDoors />
   <Pasyalan ids={chapters} />
   <NewInPasig />
   <HomeHotlines />
