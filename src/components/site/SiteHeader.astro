@@ -109,13 +109,13 @@ const navState = (target: string) => {
     }
   });
 
-  // The strip (and the nav on wide screens) stay pinned; sticky panels and anchor jumps read their height.
+  // The strip and the nav stay pinned; sticky panels and anchor jumps read their height.
   const strip = document.querySelector<HTMLElement>(".bp-urgent");
   const bar = document.querySelector<HTMLElement>(".bp-header");
   if (strip && bar) {
     const root = document.documentElement.style;
     const measure = () => {
-      const pinned = strip.offsetHeight + (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0);
+      const pinned = strip.offsetHeight + bar.offsetHeight;
       root.setProperty("--bp-strip-h", `${strip.offsetHeight}px`);
       root.setProperty("--bp-sticky-h", `${pinned}px`);
     };
@@ -126,16 +126,13 @@ const navState = (target: string) => {
 </script>
 
 <style>
-  /* wide screens: the nav stays pinned under the red strip; phones: only the strip stays, to keep the screen free */
+  /* the nav stays pinned under the red strip at every width, so search and the language switch stay reachable */
   .bp-header {
     position: sticky;
     top: var(--bp-strip-h, 3rem);
     z-index: 20;
     background: var(--bg);
     border-block-end: 1px solid var(--line);
-  }
-  @media (max-width: 56rem) {
-    .bp-header { position: static; }
   }
 
   .bp-header__inner {
