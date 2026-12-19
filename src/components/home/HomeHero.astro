@@ -2,7 +2,7 @@
 // Hero: kicker, H1, lead, search and popular links beside the 3D barangay map on a pale panel.
 import Search from "../Search.astro";
 import Map3D from "../map/Map3D.astro";
-import { href, langFromUrl, ui } from "../../i18n";
+import { fallbackLang, href, langFromUrl, ui } from "../../i18n";
 import { liveAlerts } from "../../lib/alerts";
 import { featuredServices } from "../../lib/data";
 import { popularLinkIds } from "./content";
@@ -19,7 +19,7 @@ const popular = popularLinkIds.filter((id) => featuredServices.some((service) =>
   <div class="wrap home-hero__layout">
     <div class="home-hero__intro">
       {alert && (
-        <p class="home-hero__alert" data-alert-expires={alert.expires}>
+        <p class="home-hero__alert" lang={fallbackLang(lang)} data-alert-expires={alert.expires}>
           {alert.text} <a href={alert.source}>{alert.host}</a>
         </p>
       )}

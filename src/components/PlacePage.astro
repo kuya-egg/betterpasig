@@ -12,7 +12,7 @@ import {
 } from "../lib/data";
 import { barangays } from "../lib/data";
 import PageHead from "./site/PageHead.astro";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 import { eventState } from "../lib/freshness";
 
 interface Props {
@@ -28,6 +28,7 @@ interface ScheduleRow {
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const place = places.find((item) => item.id === Astro.props.placeId);
 if (!place) throw new Error(`Unknown place ${Astro.props.placeId}`);
 const barangay = barangays.find((item) => item.id === place.barangay_id);
@@ -199,6 +200,7 @@ function historySummary(id: string, english: string): string {
               <li>
                 <a
                   class="bp-place__title"
+                  lang={fallback}
                   href={services.some((service) => service.id === item.service_id) ? href(lang, `/serbisyo/${item.service_id}/`) : source?.url}
                 >
                   {copy === "en" ? item.title_en : item.title_fil}
@@ -248,7 +250,7 @@ function historySummary(id: string, english: string): string {
         <div class="bp-place__events">
           {currentEvents.map((event) => (
             <div class="bp-place__event" data-event-date={event.event_date}>
-              <p class="bp-place__title">{copy === "en" ? event.title_en : event.title_fil}</p>
+              <p class="bp-place__title" lang={fallback}>{copy === "en" ? event.title_en : event.title_fil}</p>
               <p>
                 {t.scheduledLabel}: {formatDate(lang, event.event_date)}
               </p>

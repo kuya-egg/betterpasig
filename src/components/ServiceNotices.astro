@@ -1,7 +1,7 @@
 ---
 import SourceNote from "./SourceNote.astro";
 import { opportunities, places, pasigSources, serviceUpdates } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 import { currentServiceState } from "../lib/freshness";
 
 interface Props { serviceId: string }
@@ -9,6 +9,7 @@ const { serviceId } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 type RptNotice = { id: string; service_id: string | null; published_date: string; discount_percent: number; ordinary_payment_before_date: string; bulk_payment_before_date: string; online_url: string; contact_email: string; rpt_schedules: { floor: string; place_id: string; days: string[]; opens: string; closes: string }[]; evidence: string[] };
 type BusinessNotice = { id: string; service_id: string | null; published_date: string; online_cutoff_at: string; onsite_deadline_date: string; conditional_deadline_date: string; place_ids: string[]; evidence: string[] };
 const rpt = serviceUpdates.find((item) => item.id === "rpt-2027-advance-payment" && item.service_id === serviceId) as RptNotice | undefined;
@@ -44,10 +45,10 @@ const dayNames = t.dayShort;
 </section>}
 
 {event && <section class="bp-notice" data-event-date={event.event_date}>
-  <h2 class="bp-notice__h">{copy === "en" ? event.title_en : event.title_fil}</h2>
+  <h2 class="bp-notice__h" lang={fallback}>{copy === "en" ? event.title_en : event.title_fil}</h2>
   <p>{formatDate(lang, event.event_date)}<br />{t.eventFree}</p>
   <p>{t.eventWho}</p>
-  <ul class="bp-notice__list bp-notice__list--plain">{(copy === "en" ? event.requirements_en : event.requirements_fil).map((item) => <li>{item}</li>)}</ul>
+  <ul class="bp-notice__list bp-notice__list--plain" lang={fallback}>{(copy === "en" ? event.requirements_en : event.requirements_fil).map((item) => <li>{item}</li>)}</ul>
   <p class="muted">{t.eventAsk}<br />{t.eventSlots}</p>
   <p data-event-status>{t.confirmSchedule}</p><p><a href={pasigSources.find(source => source.id === event.evidence[0].split(":")[0])?.url}>{t.eventSourceLink}</a></p>
   <SourceNote refs={event.evidence} />

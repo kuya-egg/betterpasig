@@ -4,15 +4,17 @@ import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import IbaPaTabs from "./IbaPaTabs.astro";
 import { city, site, sourceLabel } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const repo = "https://github.com/kuya-egg/betterpasig";
 // Textual as_of values are split into as_of_fil/as_of_en; plain years and dates stay in as_of.
 const asOf = (fact: (typeof city.facts)[number]) =>
   (copy === "en" ? ("as_of_en" in fact ? fact.as_of_en : null) : ("as_of_fil" in fact ? fact.as_of_fil : null)) ?? fact.as_of ?? null;
+const asOfLang = (fact: (typeof city.facts)[number]) => (copy === "fil" && "as_of_fil" in fact && fact.as_of_fil ? fallback : undefined);
 ---
 
 <Site title={t.aboutTitle} description={t.aboutMission}>
@@ -67,18 +69,18 @@ const asOf = (fact: (typeof city.facts)[number]) =>
         {
           city.facts.map((fact) => (
             <li>
-              <span class="rows__name">{copy === "en" ? fact.label_en : fact.label_fil}</span>
-              <span class="rows__value">
+              <span class="rows__name" lang={fallback}>{copy === "en" ? fact.label_en : fact.label_fil}</span>
+              <span class="rows__value" lang={fallback}>
                 {copy === "en" ? fact.value_en : fact.value_fil}
               </span>
               <div class="bp-about__meta t-small muted">
                 {asOf(fact) && (
                   <p>
-                    {t.aboutAsOf}: {asOf(fact)}
+                    {t.aboutAsOf}: {asOfLang(fact) ? <span lang={asOfLang(fact)}>{asOf(fact)}</span> : asOf(fact)}
                   </p>
                 )}
                 {(copy === "en" ? fact.note_en : fact.note_fil) && fact.id === "land-area" && (
-                  <p>{copy === "en" ? fact.note_en : fact.note_fil}</p>
+                  <p lang={fallback}>{copy === "en" ? fact.note_en : fact.note_fil}</p>
                 )}
                 <p>
                   {t.sources}:{" "}
@@ -121,7 +123,7 @@ const asOf = (fact: (typeof city.facts)[number]) =>
       <div class="grid bp-about__split">
         <div class="span-6">
           <h2 id="paunawa" class="bp-about__h">{t.aboutDisclaimerTitle}</h2>
-          <p class="bp-about__p">{copy === "en" ? site.notice_en : site.notice_fil}</p>
+          <p class="bp-about__p" lang={fallback}>{copy === "en" ? site.notice_en : site.notice_fil}</p>
         </div>
         <div class="span-6" id="ambag-bloke">
           <h2 id="ambag" class="bp-about__h">{t.aboutContribTitle}</h2>

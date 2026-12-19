@@ -1,12 +1,13 @@
 ---
 // Benefits band: featured city programs on a pale panel, each linking to /tulong/#<id>.
-import { contentLang, href, langFromUrl, ui } from "../../i18n";
+import { contentLang, fallbackLang, href, langFromUrl, ui } from "../../i18n";
 import { programs } from "../../lib/data";
 import { arrowPath } from "./content";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const featuredIds = ["local-senior-pension", "pagasa-scholarship", "solo-parent-subsidy", "pwd-cash-gift"];
 const featured = featuredIds.flatMap((id) => programs.find((program) => program.id === id) ?? []);
 ---
@@ -24,9 +25,9 @@ const featured = featuredIds.flatMap((id) => programs.find((program) => program.
         {featured.map((program) => (
           <li>
             <a class="cd bp-ben__card" href={href(lang, `/tulong/#${program.id}`)}>
-              <span class="bp-ben__title">{copy === "en" ? program.title_en : program.title_fil}</span>
+              <span class="bp-ben__title" lang={fallback}>{copy === "en" ? program.title_en : program.title_fil}</span>
               <span class="bp-ben__foot">
-                <span class="bp-ben__benefit">{copy === "en" ? program.preview_en ?? program.benefit_en : program.preview_fil ?? program.benefit_fil}</span>
+                <span class="bp-ben__benefit" lang={fallback}>{copy === "en" ? program.preview_en ?? program.benefit_en : program.preview_fil ?? program.benefit_fil}</span>
                 <svg class="ic ar" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d={arrowPath} /></svg>
               </span>
             </a>

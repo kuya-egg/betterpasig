@@ -3,7 +3,7 @@
 // The footer links here in one line instead of listing credits on every page.
 import { Picture } from "astro:assets";
 import Site from "../layouts/Site.astro";
-import { langFromUrl, ui } from "../i18n";
+import { fallbackLang, langFromUrl, ui } from "../i18n";
 import { photoAlt, photos } from "../lib/photos";
 
 const lang = langFromUrl(Astro.url);
@@ -24,7 +24,7 @@ const t = ui[lang];
               <span class="rows__name bp-credits__item">
                 <Picture src={item.image} alt="" formats={["avif", "webp"]} fallbackFormat="webp" width={160} loading="lazy" decoding="async" />
                 <span>
-                  <a href={item.page}>{photoAlt(item, lang)}</a>
+                  <a href={item.page} lang={fallbackLang(lang)}>{photoAlt(item, lang)}</a>
                   <small>
                     {t.creditsBy} {item.by}. <a href={item.licence_url}>{item.licence}</a>
                   </small>
