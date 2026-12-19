@@ -1,19 +1,14 @@
 {
-  "html_pages": 475,
-  "checked_internal_links": 48086,
+  "html_pages": 1521,
+  "checked_internal_links": 70364,
   "browser_checks": [
-    "fil keyboard search -> place",
-    "fil event midnight expiry",
-    "fil stale feed removed, search archived, static archive revealed",
-    "/en keyboard search -> place",
-    "/en event midnight expiry",
-    "/en stale feed removed, search archived, static archive revealed",
-    "No-JS dated source action, no live registration promise"
+    "en confirmed footer, verified service search and unpublished services, places, contacts and notices",
+    "fil confirmed footer, verified service search and unpublished services, places, contacts and notices"
   ],
   "payload": {
-    "local_gzip_bytes": 595595,
-    "decoded_bytes": 948172,
-    "under_300KB": false
+    "local_gzip_bytes": 202503,
+    "decoded_bytes": 496022,
+    "under_300KB": true
   },
   "result": "PASS"
 }

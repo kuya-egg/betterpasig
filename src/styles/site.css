@@ -90,7 +90,7 @@
   --map-d2: #a9bfef;
   --map-side: #6e86bc;
   --map-hover: #7f9de3;
-  /* height of what stays pinned at the top (red strip, plus the nav on wide screens), measured by SiteHeader;
+  /* height of what stays pinned at the top (red strip plus the nav), measured by SiteHeader;
      sticky panels and anchor jumps sit this far down so the strip never covers them */
   --sticky-offset: calc(var(--bp-sticky-h, 7.5rem) + var(--s-4));
 }
