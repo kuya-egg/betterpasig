@@ -4,7 +4,7 @@ import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import ServiceNotices from "./ServiceNotices.astro";
 import { categories, cityHallHotline, mapsHref, officeById, programs, servicesRetrieved, telHref, type Service } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 
 interface Props {
   service: Service;
@@ -14,6 +14,7 @@ const { service } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const title = copy === "en" && service.title_en ? service.title_en : service.title_fil;
 const office = officeById(service.office);
 const officeLabel = office ? (office.acronym ? `${office.name} (${office.acronym})` : office.name) : service.office;
@@ -44,9 +45,9 @@ function fileName(url: string): string {
   } catch { return ""; }
 }
 const checklistTemplate = t.checklistReady;
-const crumbs: [string, string?][] = [[t.navServices, "/serbisyo/"]];
-if (categoryName) crumbs.push([categoryName, `/serbisyo/#${service.category}`]);
-crumbs.push([title]);
+const crumbs: [string, string?, string?][] = [[t.navServices, "/serbisyo/"]];
+if (categoryName) crumbs.push([categoryName, `/serbisyo/#${service.category}`, fallback]);
+crumbs.push([title, undefined, fallback]);
 const stepsNumber = requirements.length > 0 ? 2 : 1;
 const onlineHost = online ? new URL(online).hostname.replace(/^www\./, "") : "";
 /*
@@ -83,6 +84,8 @@ function lines(value: unknown): string[] {
         id="service-h"
         crumbs={crumbs}
         kicker={categoryName || undefined}
+        kickerLang={fallback}
+        titleLang={fallback}
       >
         {title}
         <Fragment slot="actions">
@@ -155,7 +158,7 @@ function lines(value: unknown): string[] {
               {relatedPrograms.map((program) => (
                 <li>
                   <a class="cd bp-svc__program" href={href(lang, `/tulong/#${program.id}`)}>
-                    <span>{copy === "en" ? program.title_en : program.title_fil}</span>
+                    <span lang={fallback}>{copy === "en" ? program.title_en : program.title_fil}</span>
                     <svg class="ar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
                   </a>
                 </li>

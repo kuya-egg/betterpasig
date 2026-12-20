@@ -5,7 +5,7 @@ import PageHead from "./site/PageHead.astro";
 import CopyButton from "./CopyButton.astro";
 import SourceNote from "./SourceNote.astro";
 import { barangays, pasigSources, places, serviceUpdates, sourceLabel, telHref } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 import { centersForBarangay } from "../lib/evacuation";
 import { isSourceFresh } from "../lib/freshness";
 
@@ -36,6 +36,7 @@ const recentUpdates = serviceUpdates.filter(
 );
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const emptyFeed = t.noBarangayNews;
 const evacCenters = centersForBarangay(barangay.id);
 
@@ -166,7 +167,7 @@ const contactGroups = (barangay.contact ?? "")
                 : source?.url;
               return (
                 <li data-published-date={item.published_date}>
-                  <a class="bp-brgy__title" href={destination}>{copy === "en" ? item.title_en : item.title_fil}</a>
+                  <a class="bp-brgy__title" href={destination} lang={fallback}>{copy === "en" ? item.title_en : item.title_fil}</a>
                   <p class="muted">{formatDate(lang, item.published_date)}</p>
                   <SourceNote refs={item.evidence} />
                 </li>

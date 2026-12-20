@@ -3,7 +3,7 @@
 import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import LifeIcon from "./home/LifeIcon.astro";
-import { contentLang, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, href, langFromUrl, ui } from "../i18n";
 import { lifeEvents, officeName, type LifeEvent } from "../lib/data";
 
 interface Props {
@@ -14,6 +14,7 @@ const { event } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const title = copy === "en" ? event.title_en : event.title_fil;
 const related = event.related.map((id) => lifeEvents.find((item) => item.id === id)!);
 const pick = (fil: string | null | undefined, eng: string | null | undefined) => (copy === "en" ? eng || fil : fil || eng) ?? null;
@@ -24,7 +25,7 @@ const pick = (fil: string | null | undefined, eng: string | null | undefined) =>
     <div class="wrap">
       <div class="bp-life__head">
         <span class="bp-life__disc"><LifeIcon id={event.id} /></span>
-        <PageHead crumbs={[[t.benefitsTitle, "/tulong/"], [title]]} lead={copy === "en" ? event.line_en : event.line_fil}>{title}</PageHead>
+        <PageHead crumbs={[[t.benefitsTitle, "/tulong/"], [title, undefined, fallback]]} titleLang={fallback} leadLang={fallback} lead={copy === "en" ? event.line_en : event.line_fil}>{title}</PageHead>
       </div>
     </div>
   </section>
@@ -44,11 +45,11 @@ const pick = (fil: string | null | undefined, eng: string | null | undefined) =>
                     <a class="cd bp-life__step" href={href(lang, `/serbisyo/${service.id}/`)}>
                       <span class="bp-life__n" aria-hidden="true">{index + 1}</span>
                       <span class="bp-life__main">
-                        <span class="t-card">{copy === "en" ? service.title_en : service.title_fil}</span>
+                        <span class="t-card" lang={fallback}>{copy === "en" ? service.title_en : service.title_fil}</span>
                         <span class="t-small muted bp-life__meta">
                           <span>{t.office}: {officeName(service.office)}</span>
                           {service.fee && <span>{t.fee}: {service.fee}</span>}
-                          {service.processing_time && <span>{service.processing_time}</span>}
+                          {service.processing_time && <span lang={fallback}>{service.processing_time}</span>}
                         </span>
                       </span>
                       <svg class="ic ar" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -67,8 +68,8 @@ const pick = (fil: string | null | undefined, eng: string | null | undefined) =>
                     <li>
                       <a class="cd bp-life__step" href={href(lang, `/tulong/#${program.id}`)}>
                         <span class="bp-life__main">
-                          <span class="t-card">{copy === "en" ? program.title_en : program.title_fil}</span>
-                          <span class="t-small muted bp-life__meta"><span>{pick(program.for_fil, program.for_en)}</span></span>
+                          <span class="t-card" lang={fallback}>{copy === "en" ? program.title_en : program.title_fil}</span>
+                          <span class="t-small muted bp-life__meta"><span lang={fallback}>{pick(program.for_fil, program.for_en)}</span></span>
                         </span>
                         <svg class="ic ar" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                       </a>
@@ -86,7 +87,7 @@ const pick = (fil: string | null | undefined, eng: string | null | undefined) =>
         {
           related.map((item) => (
             <li>
-              <a class="chip" href={href(lang, `/buhay/${item.id}/`)}>
+              <a class="chip" href={href(lang, `/buhay/${item.id}/`)} lang={fallback}>
                 <LifeIcon id={item.id} />
                 {copy === "en" ? item.title_en : item.title_fil}
               </a>

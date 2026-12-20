@@ -3,11 +3,12 @@ import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import Search from "./Search.astro";
 import { categories, cityHallHotline, officeName, offices, services, telHref } from "../lib/data";
-import { contentLang, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, href, langFromUrl, ui } from "../i18n";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const groups = categories.map((category) => ({
   category,
   name: copy === "en" ? category.name_en : category.name_fil,
@@ -34,7 +35,7 @@ const cityHallNumber = cityHallHotline?.numbers[0];
           {groups.map(({ category, name, items }) => (
             <li>
               <a class="row" href={`#${category.id}`} data-topic={category.id}>
-                <span class="bp-sidx__name">{name}</span>
+                <span class="bp-sidx__name" lang={fallback}>{name}</span>
                 <span class="num bp-sidx__count">{items.length}</span>
               </a>
             </li>
@@ -46,7 +47,7 @@ const cityHallNumber = cityHallHotline?.numbers[0];
         {groups.map(({ category, name, items }) => (
           <section class="bp-sidx__group" aria-labelledby={category.id}>
             <div class="bp-sidx__ghead">
-              <h2 id={category.id}>{name}</h2>
+              <h2 id={category.id} lang={fallback}>{name}</h2>
               <span class="num muted">{items.length}</span>
             </div>
             {category.description_fil && (
@@ -62,7 +63,7 @@ const cityHallNumber = cityHallHotline?.numbers[0];
                   <li>
                     <a class="cd bp-sidx__item" href={href(lang, `/serbisyo/${service.id}`)}>
                       <span class="bp-sidx__body">
-                        <span class="bp-sidx__title">{copy === "en" ? service.title_en : service.title_fil}</span>
+                        <span class="bp-sidx__title" lang={fallback}>{copy === "en" ? service.title_en : service.title_fil}</span>
                         <span class="bp-sidx__meta">
                           <span>{officeName(service.office)}</span>
                           {service.processing_time && <span class="num" lang={lang === "fil" ? undefined : "fil"}>{service.processing_time}</span>}

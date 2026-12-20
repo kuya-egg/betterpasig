@@ -1061,6 +1061,11 @@ export function contentLang(lang: Lang): ContentLang {
   return lang === "en" ? "en" : "fil";
 }
 
+/** lang="fil" for Filipino content reused on a regional page, so screen readers and search engines read it as Filipino. */
+export function fallbackLang(lang: Lang): "fil" | undefined {
+  return lang === "en" || lang === "fil" ? undefined : "fil";
+}
+
 export function langParams() {
   return prefixedLangs.map((lang) => ({ params: { lang } }));
 }

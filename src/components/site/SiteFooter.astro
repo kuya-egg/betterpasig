@@ -1,6 +1,6 @@
 ---
 // The navy footer (handoff 2026-11), the same on every page.
-import { contentLang, formatDate, href, langFromUrl, ui } from "../../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../../i18n";
 import { cityHallHotline, mapsHref, site, telHref } from "../../lib/data";
 import { photos } from "../../lib/photos";
 import { buildCommit, buildVersion } from "../../lib/version";
@@ -54,7 +54,7 @@ const columns = [
       <div class="grid">
         <div class="span-5 stack-4 bp-foot-about">
           <p class="bp-footer__title">{t.footTitle}</p>
-          <p class="t-small muted">{noticeStart}<a href="https://pasigcity.gov.ph">pasigcity.gov.ph</a>{noticeEnd}</p>
+          <p class="t-small muted" lang={fallbackLang(lang)}>{noticeStart}<a href="https://pasigcity.gov.ph">pasigcity.gov.ph</a>{noticeEnd}</p>
           <p class="t-small muted">
             {t.partOf} <a href="https://bettergov.ph">BetterGov.ph</a>. {t.dataUpdated}: {formatDate(lang, site.updated)}.
           </p>

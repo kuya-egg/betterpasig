@@ -1,12 +1,13 @@
 ---
 // Emergency hotlines from data/hotlines.json: tap to call (tel:) or text (sms:), with the date they were checked.
-import { contentLang, formatDate, href, langFromUrl, ui } from "../../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../../i18n";
 import { emergencyHotlines, hotlinesRetrieved, telHref } from "../../lib/data";
 import { arrowPath, messagePath, phonePath } from "./content";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 const isSms = (label: string) => /\bSMS\b/i.test(label);
 const smsHref = (number: string) => `sms:${number.replace(/[^\d+]/g, "")}`;
 ---
@@ -28,7 +29,7 @@ const smsHref = (number: string) => `sms:${number.replace(/[^\d+]/g, "")}`;
           <li>
             <a class="cd bp-hot__card" href={sms ? smsHref(number) : telHref(number)}>
               <span class="bp-hot__text">
-                <span class="bp-hot__label">{label}</span>
+                <span class="bp-hot__label" lang={fallback}>{label}</span>
                 <span class="bp-hot__number num">{number}</span>
               </span>
               <span class="bp-hot__call" aria-hidden="true"><svg class="ic" width="22" height="22" viewBox="0 0 24 24"><path d={sms ? messagePath : phonePath} /></svg></span>

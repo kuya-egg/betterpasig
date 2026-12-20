@@ -4,11 +4,12 @@ import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import LifeIcon from "./home/LifeIcon.astro";
 import { lifeEvents, programs, programsRetrieved, sourceLabel } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 
 // data/programs.json has no audience field, so each program id is assigned to an audience here.
 // Any program not listed lands in the last group, so a new program is never dropped.
@@ -42,7 +43,7 @@ const countLabel = t.programCount(programs.length);
         {
           lifeEvents.map((event) => (
             <li>
-              <a class="chip" href={href(lang, `/buhay/${event.id}/`)}>
+              <a class="chip" href={href(lang, `/buhay/${event.id}/`)} lang={fallback}>
                 <LifeIcon id={event.id} />
                 {copy === "en" ? event.title_en : event.title_fil}
               </a>
@@ -69,15 +70,15 @@ const countLabel = t.programCount(programs.length);
                   const note = pick("note_fil" in program ? program.note_fil : null, "note_en" in program ? program.note_en : null);
                   const title = copy === "en" ? program.title_en : program.title_fil;
                   const rows = [
-                    { label: t.benefitAmount, value: pick(program.benefit_fil, program.benefit_en), lang: copy !== "en" && !program.benefit_fil ? "en" : undefined, big: true },
-                    { label: t.benefitFor, value: pick(program.for_fil, program.for_en), lang: copy !== "en" && !program.for_fil ? "en" : undefined, big: false },
-                    { label: t.benefitHow, value: pick(program.how_fil, program.how_en), lang: copy !== "en" && !program.how_fil ? "en" : undefined, big: false },
+                    { label: t.benefitAmount, value: pick(program.benefit_fil, program.benefit_en), lang: copy !== "en" && !program.benefit_fil ? "en" : fallback, big: true },
+                    { label: t.benefitFor, value: pick(program.for_fil, program.for_en), lang: copy !== "en" && !program.for_fil ? "en" : fallback, big: false },
+                    { label: t.benefitHow, value: pick(program.how_fil, program.how_en), lang: copy !== "en" && !program.how_fil ? "en" : fallback, big: false },
                     { label: t.benefitOffice, value: program.office, lang: undefined, big: false },
                   ].filter((row) => typeof row.value === "string" && row.value.trim());
                   return (
                     <details id={program.id} class="bp-benefits__item">
                       <summary>
-                        <span class="bp-benefits__name">{title}</span>
+                        <span class="bp-benefits__name" lang={fallback}>{title}</span>
                         <span class="bp-benefits__sign" aria-hidden="true" />
                       </summary>
                       <div class="bp-benefits__body">
@@ -89,7 +90,7 @@ const countLabel = t.programCount(programs.length);
                             </div>
                           ))}
                         </dl>
-                        {note && <p class="t-small muted">{note}</p>}
+                        {note && <p class="t-small muted" lang={"note_fil" in program && program.note_fil ? fallback : undefined}>{note}</p>}
                         <p class="t-small muted">
                           {t.sources}:{" "}
                           {program.sources.map((url, i) => (

@@ -6,13 +6,14 @@ import { Picture } from "astro:assets";
 import Site from "../layouts/Site.astro";
 import PageHead from "./site/PageHead.astro";
 import Map3D from "./map/Map3D.astro";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 import { barangays, pasyalan, pasyalanRetrieved } from "../lib/data";
 import { photo, photoAlt } from "../lib/photos";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
 const copy = contentLang(lang);
+const fallback = fallbackLang(lang);
 
 const kinds = [
   { id: "all", label: t.mapAllDistricts },
@@ -55,6 +56,7 @@ const highlight = [...new Set(pasyalan.map((place) => place.barangay_id).filter(
                     <Picture
                       src={picture.image}
                       alt={photoAlt(picture, lang)}
+                      lang={fallback}
                       formats={["avif", "webp"]}
                       fallbackFormat="webp"
                       widths={[320, 480, 640]}
@@ -69,7 +71,7 @@ const highlight = [...new Set(pasyalan.map((place) => place.barangay_id).filter(
                 <div class="bp-pas__body">
                   <p class="kicker">{kindLabel(place.kind)}</p>
                   <h2 id={`pasyalan-${place.id}`}>{place.name}</h2>
-                  <p class="bp-pas__line">{copy === "en" ? place.line_en : place.line_fil}</p>
+                  <p class="bp-pas__line" lang={fallback}>{copy === "en" ? place.line_en : place.line_fil}</p>
                   <dl class="bp-pas__facts">
                     {barangay && (
                       <div>
@@ -78,8 +80,8 @@ const highlight = [...new Set(pasyalan.map((place) => place.barangay_id).filter(
                       </div>
                     )}
                     {place.address && <div><dt>{t.locationLabel}</dt><dd>{place.address}</dd></div>}
-                    {hours && <div><dt>{t.hoursShort}</dt><dd>{hours}</dd></div>}
-                    {fee && <div><dt>{t.colFee}</dt><dd>{fee}</dd></div>}
+                    {hours && <div><dt>{t.hoursShort}</dt><dd lang={fallback}>{hours}</dd></div>}
+                    {fee && <div><dt>{t.colFee}</dt><dd lang={fallback}>{fee}</dd></div>}
                     {place.kind === "bago" && place.opened && <div><dt>{t.openedOn}</dt><dd>{formatDate(lang, place.opened)}</dd></div>}
                   </dl>
                   <p class="bp-pas__sources t-small">

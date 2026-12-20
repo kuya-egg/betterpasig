@@ -18,10 +18,11 @@ import {
   sourceLabel,
   telHref,
 } from "../lib/data";
-import { contentLang, formatDate, href, langFromUrl, ui } from "../i18n";
+import { contentLang, fallbackLang, formatDate, href, langFromUrl, ui } from "../i18n";
 
 const lang = langFromUrl(Astro.url);
 const t = ui[lang];
+const fallback = fallbackLang(lang);
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "fil", { sensitivity: "base" });
 // Prose fields are stored as <field>_fil / <field>_en; null when the record has no such field.
@@ -98,7 +99,7 @@ const districts = [1, 2].map((d) => ({
 <Site title={t.officialsPageTitle} description={contentLang(lang) === "en" ? officialsDirectory.term_en : officialsDirectory.term_fil}>
   <section class="section ground-white bp-off__top" aria-labelledby="page-h">
     <div class="wrap">
-      <PageHead crumbs={[[t.officialsPageTitle]]} kicker={t.navOfficials} lead={contentLang(lang) === "en" ? officialsDirectory.term_en : officialsDirectory.term_fil}>
+      <PageHead crumbs={[[t.officialsPageTitle]]} kicker={t.navOfficials} leadLang={fallback} lead={contentLang(lang) === "en" ? officialsDirectory.term_en : officialsDirectory.term_fil}>
         {t.officialsBefore}<em>{t.officialsEm}</em>{t.officialsAfter}
       </PageHead>
       <IbaPaTabs current="officials" />
@@ -108,7 +109,7 @@ const districts = [1, 2].map((d) => ({
   <section class="section section--flow" aria-labelledby="opisyal-lungsod-h">
     <div class="wrap">
       <div class="bp-off__term stack-2">
-        <p class="t-small">{contentLang(lang) === "en" ? officialsDirectory.term_note_en : officialsDirectory.term_note_fil}</p>
+        <p class="t-small" lang={fallback}>{contentLang(lang) === "en" ? officialsDirectory.term_note_en : officialsDirectory.term_note_fil}</p>
         <p class="t-small muted bp-off__meta">
           <span>{t.sources}: {officialsDirectory.term_sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}</span>
           <span>{t.checked}: {formatDate(lang, officialsDirectory.retrieved)}</span>
@@ -122,7 +123,7 @@ const districts = [1, 2].map((d) => ({
             <p class="kicker">{role(p.position)}</p>
             <p class="bp-off__name">{p.name}</p>
             <p class="t-small muted">
-              {text(p, "note") && <>{text(p, "note")} </>}{t.sources}: {p.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}
+              {text(p, "note") && <>{fallback ? <span lang={fallback}>{text(p, "note")}</span> : text(p, "note")} </>}{t.sources}: {p.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}
             </p>
           </li>
         ))}
@@ -136,7 +137,7 @@ const districts = [1, 2].map((d) => ({
               {councilFor(d).map((p) => (
                 <li id={`opisyal-${p.id}`} data-pagefind-title={p.name}>
                   <span class="rows__name">{p.name}</span>
-                  {text(p, "note") && <p class="t-small muted">{text(p, "note")}</p>}
+                  {text(p, "note") && <p class="t-small muted" lang={fallback}>{text(p, "note")}</p>}
                   <p class="t-small muted">
                     {t.sources}: {p.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}
                   </p>
@@ -163,8 +164,8 @@ const districts = [1, 2].map((d) => ({
             {exOfficioCity.map((p) => (
               <li>
                 <span class="rows__name">{p.name}</span>
-                {text(p, "role") && <p>{text(p, "role")}</p>}
-                {text(p, "note") && <p class="t-small muted">{text(p, "note")}</p>}
+                {text(p, "role") && <p lang={fallback}>{text(p, "role")}</p>}
+                {text(p, "note") && <p class="t-small muted" lang={fallback}>{text(p, "note")}</p>}
                 <p class="t-small muted bp-off__meta">
                   <span>{t.sources}: {p.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}</span>
                   <span>{t.checked}: {formatDate(lang, officialsRetrieved)}</span>
@@ -181,8 +182,8 @@ const districts = [1, 2].map((d) => ({
             {exOfficioDirectory.map((p) => (
               <li>
                 <span class="rows__name">{p.name}</span>
-                <p>{text(p, "position")}{p.barangay && <>, {p.barangay}</>}</p>
-                {text(p, "note") && <p class="t-small muted">{text(p, "note")}</p>}
+                <p><span lang={fallback}>{text(p, "position")}</span>{p.barangay && <>, {p.barangay}</>}</p>
+                {text(p, "note") && <p class="t-small muted" lang={fallback}>{text(p, "note")}</p>}
                 <p class="t-small muted bp-off__meta">
                   <span>{t.sources}: {p.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}</span>
                   <span>{t.checked}: {formatDate(lang, officialsDirectory.retrieved)}</span>
@@ -205,11 +206,11 @@ const districts = [1, 2].map((d) => ({
             <h3 class="rows__name bp-off__h3">{o.office}</h3>
             {o.head && (
               <p>
-                {o.position ? <span class="muted">{o.position}: </span> : null}
+                {o.position ? <span class="muted" lang={fallback}>{o.position}: </span> : null}
                 <strong>{o.head}</strong>
               </p>
             )}
-            {o.location && <p>{o.location}</p>}
+            {o.location && <p lang={fallback}>{o.location}</p>}
             {o.phones.length > 0 && (
               <ul class="bp-off__phones">
                 {o.phones.map((ph) => (
@@ -222,7 +223,7 @@ const districts = [1, 2].map((d) => ({
               </ul>
             )}
             {o.email && <p><a class="bp-off__tel" href={`mailto:${o.email}`}>{o.email}</a></p>}
-            {o.note && <p class="t-small muted">{o.note}</p>}
+            {o.note && <p class="t-small muted" lang={fallback}>{o.note}</p>}
             <p class="t-small muted bp-off__meta">
               <span>{t.sources}: {o.sources.map((u, i) => (<>{i > 0 && ", "}<a href={u}>{sourceLabel(u)}</a></>))}</span>
               <span>{t.checked}: {formatDate(lang, officialsDirectory.retrieved)}</span>
